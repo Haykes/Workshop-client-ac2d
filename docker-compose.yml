@@ -24,8 +24,8 @@ services:
     networks:
       - workshop-client.network
     ports:
-      - "9095:9000"
-      - "9093:9003"
+      - "127.0.0.1:9095:9000"
+      - "127.0.0.1:9093:9003"
 
   backend-apache:
     container_name: ac2d-backend-apache
@@ -42,7 +42,7 @@ services:
         aliases:
           - backend-apache
     ports:
-      - "${BACKEND_PORT:-8075}:80"
+      - "127.0.0.1:${BACKEND_PORT:-8075}:80"
 
   postgres:
     image: postgres:17-alpine3.21
@@ -54,13 +54,11 @@ services:
     networks:
       - workshop-client.network
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
-    env_file:
-      - ./backend/.env
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-symfony}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-symfony}
-      POSTGRES_DB: ${POSTGRES_DB:-app}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER requis}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD requis}
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB requis}
 
   frontend:
     container_name: ac2d-frontend
@@ -74,7 +72,7 @@ services:
       NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://backend-apache}
       NEXT_TELEMETRY_DISABLED: 1
     ports:
-      - "${FRONTEND_PORT:-3000}:3000"
+      - "127.0.0.1:${FRONTEND_PORT:-3000}:3000"
     restart: unless-stopped
     depends_on:
       - backend-apache
