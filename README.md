@@ -4,11 +4,11 @@ Full-stack workspace combining the Symfony backend API and the Next.js frontend.
 
 ## Quick start (frontend + backend)
 
-From the repository root:
+From the repository root, copy `backend/.env.example` to `backend/.env`. Set `APP_SECRET` and `POSTGRES_PASSWORD` to distinct random hexadecimal values.
 
 ```bash
 # Optional: override default ports
-BACKEND_PORT=8075 FRONTEND_PORT=3000 docker compose up -d
+BACKEND_PORT=8075 FRONTEND_PORT=3000 docker compose --env-file backend/.env up -d
 ```
 
 - Backend API will be available on `http://localhost:${BACKEND_PORT:-8075}`.
@@ -42,3 +42,5 @@ npm run lint --prefix frontend
 ```
 
 Run this command from the repository root to check the frontend code style.
+
+After migrating the database, run `docker compose --env-file backend/.env exec backend-php php bin/console app:create-admin` to create a local account interactively. No shared account is created.

@@ -66,23 +66,6 @@ export function LoginForm() {
 				<Heading size="lg" mb={6} textAlign="center">
 					Connexion
 				</Heading>
-				<Box
-					mb={4}
-					p={3}
-					bg="blue.50"
-					rounded="md"
-					border="1px"
-					borderColor="blue.200">
-					<Text fontSize="sm" color="blue.700" fontWeight="medium">
-						Compte de test :
-					</Text>
-					<Text fontSize="xs" color="blue.600">
-						Email: admin@ac2d.com
-						<br />
-						Mot de passe: admin
-					</Text>
-				</Box>
-
 				<form onSubmit={handleSubmit}>
 					<VStack gap={4}>
 						<FormControl>

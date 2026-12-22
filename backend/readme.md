@@ -158,3 +158,5 @@ Schémas MCD, MLD, MPD disponibles dans la documentation interne.
 Projet réalisé dans le cadre du **Workshop Client** de **MyDigitalSchool**.
 
 Tous droits réservés. 🚀
+
+Pour le serveur seul, créer un compte après les migrations avec `docker compose exec php php bin/console app:create-admin`. La saisie du mot de passe reste masquée.
