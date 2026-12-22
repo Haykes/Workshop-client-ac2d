@@ -26,3 +26,5 @@ L’interface est accessible sur [localhost:3000](http://localhost:3000) et l’
 Pour travailler seulement sur le client, définir `NEXT_PUBLIC_API_URL` dans `frontend/.env.local`, puis lancer `npm ci` et `npm run dev` dans `frontend/`. Pour utiliser la [configuration Docker du client seul](frontend/docker-compose.yml), copier d’abord `frontend/.env.docker.example` dans `frontend/.env.docker`.
 
 Atelier de formation à MyDigitalSchool. [Documentation du serveur](backend/readme.md).
+
+Après les migrations, créer le premier compte avec `docker compose --env-file backend/.env exec backend-php php bin/console app:create-admin`. Le terminal masque la saisie du mot de passe. Aucun compte partagé n’est créé. Sur une base existante, remplacer les accès de démonstration avant toute réutilisation.

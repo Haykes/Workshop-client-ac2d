@@ -23,3 +23,5 @@ make install
 Consulter [l’API locale](http://localhost:8075/api). Le Makefile propose également `make phpunit`, `make coverage` et `make phpstan`.
 
 Projet réalisé dans le cadre du Workshop Client de MyDigitalSchool. Tous droits réservés.
+
+Pour le serveur seul, créer un compte après les migrations avec `docker compose exec php php bin/console app:create-admin`. La saisie du mot de passe reste masquée.
