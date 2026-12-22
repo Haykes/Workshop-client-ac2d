@@ -1,39 +1,21 @@
-const CACHE_NAME = "ac2d-cache-v1";
-const ASSETS = [
-	"/",
-	"/favicon.ico",
-	"/manifest.json",
-];
-
-self.addEventListener("install", (event) => {
-	event.waitUntil(
-		caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
-	);
+// Les sessions et les bulletins restent hors du cache du service worker.
+const cacheName = 'ac2d-assets-v2';
+const assets = ['/favicon.ico'];
+self.addEventListener('activate', event => {
+    event.waitUntil(caches.delete('ac2d-cache-v1'));
 });
 
-self.addEventListener("activate", (event) => {
-	event.waitUntil(
-		caches.keys().then((keys) =>
-			Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-		)
-	);
+self.addEventListener('fetch', event => {
+    const req = event.request;
+    const url = new URL(req.url);
+    if (req.method !== 'GET' || url.origin !== self.location.origin ||
+        url.search || !assets.includes(url.pathname)) return;
+    event.respondWith((async () => {
+        const cache = await caches.open(cacheName);
+        const cached = await cache.match(req);
+        if (cached) return cached;
+        const response = await fetch(req);
+        if (response.ok && response.type === 'basic') await cache.put(req, response.clone());
+        return response;
+    })());
 });
-
-self.addEventListener("fetch", (event) => {
-        const req = event.request;
-        if (req.method !== "GET") return;
-
-        const isSameOrigin = new URL(req.url).origin === self.location.origin;
-        if (!isSameOrigin) return;
-	event.respondWith(
-		caches.match(req).then((cached) =>
-			cached || fetch(req).then((res) => {
-				const copy = res.clone();
-				caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-				return res;
-			})
-		)
-	);
-});
-
-

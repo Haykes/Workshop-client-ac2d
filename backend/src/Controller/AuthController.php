@@ -24,10 +24,18 @@ class AuthController extends AbstractController
         SessionInterface $session,
         UserPasswordHasherInterface $passwordHasher,
     ): JsonResponse {
+        if ($request->getContentTypeFormat() !== 'json') {
+            return new JsonResponse(['message' => 'Format JSON requis.'], Response::HTTP_UNSUPPORTED_MEDIA_TYPE);
+        }
+
         $payload = json_decode($request->getContent() ?: '{}', true) ?? [];
 
         $email = $payload['email'] ?? '';
         $password = $payload['password'] ?? '';
+
+        if (!is_string($email) || !is_string($password) || strlen($email) > 255 || strlen($password) > 4096) {
+            return new JsonResponse(['message' => 'Requête invalide.'], Response::HTTP_BAD_REQUEST);
+        }
 
         /** @var User|null $user */
         $user = $this->userRepository->findOneBy(['email' => $email]);

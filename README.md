@@ -28,3 +28,5 @@ Pour travailler seulement sur le client, définir `NEXT_PUBLIC_API_URL` dans `fr
 Atelier de formation à MyDigitalSchool. [Documentation du serveur](backend/readme.md).
 
 Après les migrations, créer le premier compte avec `docker compose --env-file backend/.env exec backend-php php bin/console app:create-admin`. Le terminal masque la saisie du mot de passe. Aucun compte partagé n’est créé. Sur une base existante, remplacer les accès de démonstration avant toute réutilisation.
+
+Les champs et les bulletins exigent une session de technicien ou d’administrateur. La liste des utilisateurs est réservée aux administrateurs. Si le port de l’interface change, adapter aussi `CORS_ALLOW_ORIGIN` dans `backend/.env`.
