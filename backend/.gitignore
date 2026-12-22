@@ -34,3 +34,10 @@ node_modules/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Variables locales
+/.env
+/.env.*
+!/.env.example
+!/.env.test
+!/.env.dev

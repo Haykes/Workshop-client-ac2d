@@ -8,5 +8,5 @@ services:
     volumes:
       - .:/var/www/app.dev
     ports:
-      - "${APACHE_PORT:-8075}:80"
-      - "9496:443"
+      - "127.0.0.1:${APACHE_PORT:-8075}:80"
+      - "127.0.0.1:9496:443"
