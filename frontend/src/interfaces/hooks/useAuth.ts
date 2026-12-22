@@ -24,7 +24,7 @@ export function useSession() {
                                 }
 
                                 return { user: data.user };
-                        } catch (error) {
+                        } catch {
                                 return { user: null };
                         }
                 },
