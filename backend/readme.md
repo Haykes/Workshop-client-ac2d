@@ -1,160 +1,25 @@
+# Des colonnes Excel aux champs d’un bulletin
 
-# 🛠 Workshop Client - AC2D Application Simplifiée
+Ce dossier rassemble la partie serveur de l’atelier sur les bulletins d’essai. Une commande Symfony lit un classeur Excel et prépare les choix du formulaire.
 
-## 🚀 Objectifs du projet
+## Ce que j’ai appris
 
-Ce projet vise à répondre aux besoins de l'entreprise **AC2D** en réalisant :
+J’ai appris à transformer les en-têtes en champs et à rattacher chaque option au bon champ, même quand deux colonnes contiennent le même libellé.
 
-- ✅ La **génération simplifiée de bulletins d'essai** pour les techniciens
-- ✅ Une **application responsive** et **intuitive** utilisable sur tablette/mobile
-- ✅ La **génération automatique de fichiers PDF** conformes aux attentes client
-- ✅ L'import et l'exploitation de **fichiers Excel** pour préalimenter les données
-- ✅ Un projet réalisé en suivant la méthodologie **workshop client** de **MyDigitalSchool**
+## Lire le code
 
----
+La [commande d’import](src/Command/ImportExcelCommand.php) appelle [ExcelImporterService](src/Service/ExcelImporterService.php). Le service lit la première ligne de la feuille active, puis ignore les cellules vides. [FieldProvider](src/State/FieldProvider.php) transforme les entités Doctrine en ressources API Platform.
 
-## 📖 Description du projet
+Le [classeur fictif](public/Import/import_file.xlsx) contient quatre colonnes et trois choix par colonne. Dans une base vide, l’import doit créer quatre champs et douze options. Le répertoire `public/` est accessible depuis le navigateur. Conserver les fichiers réels ailleurs.
 
-L'application permet aux techniciens AC2D de :
+## Essai local du serveur seul
 
-- Se connecter (authentification basique)
-- Remplir facilement un bulletin d'essai via des listes déroulantes dynamiques
-- Générer un **PDF conforme** à la structure existante
-- Accéder à l'historique des bulletins créés
-- Importer des données via des fichiers Excel structurés
+Pour lancer uniquement le serveur depuis `backend/`, utiliser Docker Compose et Make. `make install` exécute aussi les migrations et importe le classeur. Pour lancer le client et le serveur ensemble, suivre le [guide à la racine](../README.md). Copier `.env.example` dans `.env` et remplir `APP_SECRET` et `POSTGRES_PASSWORD` avec deux valeurs hexadécimales aléatoires distinctes. Partir d’une base de développement vide.
 
-Le projet respecte les contraintes serveur AC2D et est déployé via **Docker** avec Apache.
-
----
-
-## 🏗️ Technologies utilisées
-
-| Technologie                 | Description |
-|------------------------------|-------------|
-| **PHP 8.2+**                 | Langage backend |
-| **Symfony 7+**               | Framework PHP |
-| **PostgreSQL**               | Base de données relationnelle |
-| **React + Tailwind CSS**     | Frontend PWA (Progressive Web App) |
-| **Docker & Docker Compose**  | Environnement de développement |
-| **PHPStan**                  | Analyse statique du code |
-| **PHP CS Fixer**             | Linter pour le code PHP |
-| **Puppeteer / DomPDF**       | Génération dynamique des PDF |
-
----
-
-## 📦 Installation et exécution
-
-### 1️⃣ Prérequis
-
-- **Docker & Docker Compose** installés
-- **Make** installé
-  (possible de l'installer avec chocolatey via) :
-
-```bash
-choco install make
-```
-
-### 2️⃣ Installation du projet
-
-```bash
-# Cloner le projet
-git clone https://github.com/Haykes/Workshop-client
-cd Workshop-client
-
-# Construire et démarrer les containers Docker, installer les dépendances, attendre PostgreSQL,
-# appliquer les migrations et importer automatiquement le fichier public/Import/import_file.xlsx
+```sh
 make install
-
-# Accéder au container php pour installer la suite ou relancer manuellement les commandes Symfony
-make bash
-
-# (Optionnel) relancer l'import Excel par la suite
-make seed-excel
-
-# Vider le cache Symfony
-make cc
 ```
 
----
+Consulter [l’API locale](http://localhost:8075/api). Le Makefile propose également `make phpunit`, `make coverage` et `make phpstan`.
 
-## 🛠️ Utilisation
-
-### 🌍 Accéder à l'application
-
-L'interface est disponible à l'adresse suivante :
-
-> 📌 **http://localhost:8075/**
-
-L'interface Api est disponible à l'adresse suivante :
-
-> 📌 **http://localhost:8075/api**
-
-La barre de debug Symfony est activée si l'environnement est `dev`.
-
-### 📂 Visualiser les bulletins
-
-- Accès à la liste des bulletins existants
-- Génération de nouveau bulletin depuis un formulaire dynamique
-
-### 🔗 API Principaux Endpoints Backend
-
-| Méthode | Endpoint | Description |
-|---------|----------|-------------|
-| `GET` | `/api/categories` | Liste des catégories |
-| `GET` | `/api/categories/{id}/fields` | Liste des champs pour une catégorie |
-| `POST` | `/api/bulletins` | Créer un bulletin |
-| `GET` | `/api/bulletins/{id}` | Récupérer un bulletin |
-| `POST` | `/api/import` | Importer un fichier Excel |
-
-
-// todo : api via api platform plus tard ...
-
----
-
-## 🧪 Tests et qualité du code
-
-### 🔍 Exécuter les tests unitaires (PHPUnit)
-
-```bash
-make phpunit
-```
-
-### 🔍 Exécuter les tests unitaires (CodeCoverage)
-
-```bash
-make coverage
-```
-
-### 🔍 Analyse statique du code (PHPStan)
-
-```bash
-make phpstan
-```
-
-### 🔍 Linter le code PHP (PHP CS Fixer)
-
-```bash
-make cs-fix
-```
-
----
-
-## 🌟 Modèle de données
-
-Le projet suit le modèle relationnel suivant :
-
-- **User** : utilisateurs de l'application
-- **Category** : catégories de tests
-- **Field** : champs dynamiques associés aux catégories
-- **Bulletin** : bulletin d'essai rempli et généré
-- **ImportFile** : gestion des fichiers d'import Excel
-
-Schémas MCD, MLD, MPD disponibles dans la documentation interne.
-
----
-
-## 📄 Licence
-
-Projet réalisé dans le cadre du **Workshop Client** de **MyDigitalSchool**.
-
-Tous droits réservés. 🚀
+Projet réalisé dans le cadre du Workshop Client de MyDigitalSchool. Tous droits réservés.

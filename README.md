@@ -1,44 +1,28 @@
-# Workshop Client
+# Bulletins d’essai
 
-Full-stack workspace combining the Symfony backend API and the Next.js frontend. Docker compose files are provided to run everything quickly for local development or demos.
+Cet atelier relie une interface Next.js à une API Symfony pour renseigner et consulter des bulletins d’essai.
 
-## Quick start (frontend + backend)
+## Ce que j’ai appris
 
-From the repository root:
+J’ai appris à suivre une session entre le navigateur et l’API, du renouvellement de son identifiant à la connexion jusqu’à son invalidation à la déconnexion.
 
-```bash
-# Optional: override default ports
-BACKEND_PORT=8075 FRONTEND_PORT=3000 docker compose up -d
+## Suivre une connexion
+
+Le [contrôleur Symfony](backend/src/Controller/AuthController.php) gère la session. Côté Next.js, [useAuth](frontend/src/interfaces/hooks/useAuth.ts) s’occupe de la connexion et [useReports](frontend/src/interfaces/hooks/useReports.ts) de la consultation des bulletins.
+
+## Démarrage local
+
+Avec Docker Compose, copier `backend/.env.example` dans `backend/.env`. Renseigner `APP_SECRET` et `POSTGRES_PASSWORD` avec deux valeurs hexadécimales aléatoires distinctes. Utiliser une base de développement vide.
+
+```sh
+docker compose --env-file backend/.env up -d --build
+docker compose --env-file backend/.env exec backend-php composer install
+docker compose --env-file backend/.env exec backend-php php bin/console doctrine:migrations:migrate
+docker compose --env-file backend/.env exec backend-php php bin/console app:import-excel public/Import/import_file.xlsx
 ```
 
-- Backend API will be available on `http://localhost:${BACKEND_PORT:-8075}`.
-- Frontend will be available on `http://localhost:${FRONTEND_PORT:-3000}`.
-- Containers share the `workshop-client.network` network. The frontend reaches the API through the internal hostname `http://backend-apache`.
+L’interface est accessible sur [localhost:3000](http://localhost:3000) et l’API sur [localhost:8075/api](http://localhost:8075/api). Les ports se règlent avec `FRONTEND_PORT` et `BACKEND_PORT`. Le [classeur d’exemple](backend/public/Import/import_file.xlsx) est fictif. Garder les fichiers réels hors du dossier public.
 
-## Run only the frontend in Docker
+Pour travailler seulement sur le client, définir `NEXT_PUBLIC_API_URL` dans `frontend/.env.local`, puis lancer `npm ci` et `npm run dev` dans `frontend/`. Pour utiliser la [configuration Docker du client seul](frontend/docker-compose.yml), copier d’abord `frontend/.env.docker.example` dans `frontend/.env.docker`.
 
-```bash
-cd frontend
-# Optional: override API URL or exposed port
-FRONTEND_PORT=3000 NEXT_PUBLIC_API_URL=http://localhost:8075 docker compose up -d frontend
-```
-
-By default the frontend expects the API at `http://localhost:8075` when accessed from your machine.
-
-## Local frontend development (no Docker)
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-Set `NEXT_PUBLIC_API_URL` in your shell or `.env.local` so the app can reach the backend.
-
-## Linting
-
-```bash
-npm run lint --prefix frontend
-```
-
-Run this command from the repository root to check the frontend code style.
+Atelier de formation à MyDigitalSchool. [Documentation du serveur](backend/readme.md).
