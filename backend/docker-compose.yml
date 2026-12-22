@@ -14,8 +14,8 @@ services:
     networks:
       - workshop-client.network
     ports:
-      - "9095:9000" # PHP-FPM
-      - "9093:9003" # Xdebug
+      - "127.0.0.1:9095:9000" # PHP-FPM
+      - "127.0.0.1:9093:9003" # Xdebug
 
   apache:
     build:
@@ -38,11 +38,11 @@ services:
     networks:
       - workshop-client.network
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER requis}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD requis}
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB requis}
 
 volumes:
   workshop-client-code:
