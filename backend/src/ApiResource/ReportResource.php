@@ -24,7 +24,7 @@ class ReportResource
     {
         $resource = new self();
         $resource->id = $report->getId();
-        $resource->userId = $report->getUser()->getId();
+        $resource->userId = $report->getUser()->getId() ?? throw new \LogicException('A persisted report owner is required.');
 
         return $resource;
     }

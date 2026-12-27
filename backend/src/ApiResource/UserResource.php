@@ -24,7 +24,7 @@ class UserResource
     public static function fromEntity(User $user): self
     {
         $resource = new self();
-        $resource->id = $user->getId();
+        $resource->id = $user->getId() ?? throw new \LogicException('A persisted user is required.');
         $resource->firstName = $user->getFirstName();
         $resource->lastName = $user->getLastName();
         $resource->email = $user->getEmail();

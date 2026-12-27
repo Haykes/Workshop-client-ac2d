@@ -9,6 +9,7 @@ use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Helper\QuestionHelper;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\Question;
@@ -31,25 +32,29 @@ final class CreateAdminCommand extends Command
             return Command::FAILURE;
         }
         $questions = $this->getHelper('question');
-        $email = trim((string) $questions->ask($input, $output, new Question('Adresse e-mail du compte local : ')));
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 255) {
+        if (!$questions instanceof QuestionHelper) {
+            throw new \LogicException('The console question helper is unavailable.');
+        }
+        $answer = $questions->ask($input, $output, new Question('Adresse e-mail du compte local : '));
+        $email = is_string($answer) ? trim($answer) : '';
+        if (filter_var($email, FILTER_VALIDATE_EMAIL) === false || strlen($email) > 255) {
             $output->writeln('Adresse invalide.');
             return Command::INVALID;
         }
-        if ($this->em->getRepository(User::class)->findOneBy(['email' => $email])) {
+        if ($this->em->getRepository(User::class)->findOneBy(['email' => $email]) !== null) {
             $output->writeln('Ce compte existe déjà. Aucun changement.');
             return Command::FAILURE;
         }
         $admin = $this->em->getRepository(Role::class)->findOneBy(['label' => 'ROLE_ADMIN']);
-        if (!$admin) {
+        if ($admin === null) {
             $output->writeln('Appliquer les migrations avant de créer le compte.');
             return Command::FAILURE;
         }
         $question = (new Question('Mot de passe local (16 caractères minimum) : '))
             ->setHidden(true)
             ->setHiddenFallback(false);
-        $password = (string) $questions->ask($input, $output, $question);
-        if (mb_strlen($password) < 16 || strlen($password) > 72) {
+        $password = $questions->ask($input, $output, $question);
+        if (!is_string($password) || mb_strlen($password) < 16 || strlen($password) > 72) {
             $output->writeln('Utiliser au moins 16 caractères et au maximum 72 octets.');
             return Command::INVALID;
         }

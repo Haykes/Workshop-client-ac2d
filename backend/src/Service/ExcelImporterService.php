@@ -38,6 +38,7 @@ readonly class ExcelImporterService
         $this->em->flush();
     }
 
+    /** @return array<int, Field> */
     private function extractFieldsFromHeader(Worksheet $sheet, int $maxCol): array
     {
         $fields = [];
@@ -92,6 +93,13 @@ readonly class ExcelImporterService
 
     private function clean(mixed $value): string
     {
+        if ($value === null) {
+            return '';
+        }
+        if (!is_scalar($value) && !$value instanceof \Stringable) {
+            throw new \UnexpectedValueException('Unsupported spreadsheet cell value.');
+        }
+
         return trim((string) $value);
     }
 }
