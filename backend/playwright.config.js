@@ -75,6 +75,10 @@ export default defineConfig({
     command: 'php -S 127.0.0.1:8075 -t public public/index.php',
     port: 8075,
     reuseExistingServer: false,
-    env: { APP_ENV: 'test', DATABASE_URL: 'sqlite:///:memory:' },
+    env: {
+      APP_ENV: 'test',
+      DATABASE_URL: 'sqlite:///:memory:',
+      CORS_ALLOW_ORIGIN: '^http://127[.]0[.]0[.]1:8075$',
+    },
   },
 });
