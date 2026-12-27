@@ -8,12 +8,14 @@ use App\ApiResource\FieldOptionResource;
 use App\Entity\FieldOption;
 use Doctrine\ORM\EntityManagerInterface;
 
+/** @implements ProviderInterface<FieldOptionResource> */
 readonly class FieldOptionProvider implements ProviderInterface
 {
     public function __construct(private EntityManagerInterface $entityManager)
     {
     }
 
+    /** @return FieldOptionResource|array<int, FieldOptionResource>|null */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): FieldOptionResource|array|null
     {
         $repository = $this->entityManager->getRepository(FieldOption::class);
@@ -21,7 +23,7 @@ readonly class FieldOptionProvider implements ProviderInterface
         if (isset($uriVariables['id'])) {
             $fieldOption = $repository->find($uriVariables['id']);
 
-            if (!$fieldOption) {
+            if ($fieldOption === null) {
                 return null;
             }
 

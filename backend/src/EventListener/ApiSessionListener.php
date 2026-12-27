@@ -24,7 +24,7 @@ final readonly class ApiSessionListener
 
         $id = $request->getSession()->get('user_id');
         $user = is_int($id) ? $this->users->find($id) : null;
-        if (!$user) {
+        if ($user === null) {
             $event->setResponse(new JsonResponse(['message' => 'Connexion requise.'], 401));
             return;
         }

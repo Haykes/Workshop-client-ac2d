@@ -29,7 +29,7 @@ class ImportExcelCommand extends Command
     {
         $filePath = $input->getArgument('filepath');
 
-        if (!file_exists($filePath)) {
+        if (!is_string($filePath) || !is_file($filePath) || !is_readable($filePath)) {
             $output->writeln('<error>Le fichier spécifié est introuvable !</error>');
             return Command::FAILURE;
         }

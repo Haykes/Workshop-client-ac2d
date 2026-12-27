@@ -28,10 +28,13 @@ class AuthController extends AbstractController
             return new JsonResponse(['message' => 'Format JSON requis.'], Response::HTTP_UNSUPPORTED_MEDIA_TYPE);
         }
 
-        $payload = json_decode($request->getContent() ?: '{}', true) ?? [];
+        $payload = json_decode($request->getContent(), true);
+        if (!is_array($payload)) {
+            return new JsonResponse(['message' => 'Requête invalide.'], Response::HTTP_BAD_REQUEST);
+        }
 
-        $email = $payload['email'] ?? '';
-        $password = $payload['password'] ?? '';
+        $email = $payload['email'] ?? null;
+        $password = $payload['password'] ?? null;
 
         if (!is_string($email) || !is_string($password) || strlen($email) > 255 || strlen($password) > 4096) {
             return new JsonResponse(['message' => 'Requête invalide.'], Response::HTTP_BAD_REQUEST);
@@ -40,7 +43,7 @@ class AuthController extends AbstractController
         /** @var User|null $user */
         $user = $this->userRepository->findOneBy(['email' => $email]);
 
-        if (!$user || !$passwordHasher->isPasswordValid($user, $password)) {
+        if ($user === null || !$passwordHasher->isPasswordValid($user, $password)) {
             return new JsonResponse([
                 'success' => false,
                 'message' => 'Identifiants invalides',
@@ -62,7 +65,7 @@ class AuthController extends AbstractController
     {
         $userId = $session->get('user_id');
 
-        if (!$userId) {
+        if (!is_int($userId)) {
             return new JsonResponse([
                 'authenticated' => false,
             ], Response::HTTP_UNAUTHORIZED);
@@ -71,7 +74,7 @@ class AuthController extends AbstractController
         /** @var User|null $user */
         $user = $this->userRepository->find($userId);
 
-        if (!$user) {
+        if ($user === null) {
             $session->invalidate();
 
             return new JsonResponse([
